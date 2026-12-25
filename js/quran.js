@@ -69,6 +69,8 @@ export function cariAyat(teks) {
 // Pulangkan status sahih/semak untuk satu petikan.
 export function semakDalil(jenis, teks) {
   if (jenis === 'hadis') return { status: 'semak' };
+  // Contoh satu dua perkataan (biasa dalam kelas tajwid) ada di banyak tempat; tak bermakna dipadan.
+  if (jenis === 'quran' && pecah(teks.split(/\s+/).filter(adaArab).join(' ')).length < 3) return { status: 'pendek' };
   const a = adaArab(teks) ? cariAyat(teks) : null;
   if (a && (jenis === 'quran' ? a.skor >= 0.6 : a.skor >= 0.85 && a.panjang >= 4))
     return { status: 'padan', rujukan: a.rujukan, mushaf: a.teks };

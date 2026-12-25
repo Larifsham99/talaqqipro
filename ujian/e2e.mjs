@@ -40,6 +40,7 @@ try {
   await p.getByText('Enjin live: gemini-9.0-flash-lite').waitFor();
   await p.goto(url + '#/baru');
   await p.getByLabel('Kitab').fill("Matla' al-Badrain"); await p.getByLabel('Bab').fill('Bab wuduk'); await p.getByLabel('Guru').fill('Ustaz Ahmad');
+  await p.getByLabel('Ilmu').selectOption('Tajwid'); assert.match(await p.locator('#istilah').inputValue(), /izhar halqi/); await p.getByLabel('Ilmu').selectOption('Fiqh');
   await ambil('baru'); await klik('Mula rakam');
   await p.getByText('berhadis').waitFor({ timeout: 45000 });
   await klik('Penting!');

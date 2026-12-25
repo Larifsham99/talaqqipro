@@ -247,6 +247,7 @@ function teksRagu(b, tekan) {
 
 function dalilEl(d, ringkas) {
   if (!d) return null;
+  if (d.status === 'pendek') return el('p.kecil', null, 'Terlalu pendek untuk dipadankan dengan mushaf.');
   if (ringkas && d.status === 'padan') return ringkas === 'live' ? el('p.kecil', null, `Sepadan dengan ${d.rujukan}`)
     : el('details', null, el('summary.kecil', null, `Sepadan dengan ${d.rujukan}. Lihat teks mushaf`), dalilEl(d));
   return d.status === 'padan'
@@ -386,7 +387,7 @@ function catatan(k, baris) {
     b.push('Ringkasan', d.ringkasan, '');
     bhg('Isi penting', d.isi, (x) => x.teks);
     bhg('Istilah', d.istilah, (x) => `${x.istilah}: ${x.makna}`);
-    bhg('Dalil yang dibaca', d.dalil, (x) => x.semak?.status === 'padan' ? `${x.semak.mushaf} [${x.semak.rujukan}]` : `${x.teks} [belum disahkan, semak dengan guru]`);
+    bhg('Dalil yang dibaca', d.dalil, (x) => x.semak?.status === 'padan' ? `${x.semak.mushaf} [${x.semak.rujukan}]` : `${x.teks} [${x.semak?.status === 'pendek' ? 'terlalu pendek untuk dipadankan' : 'belum disahkan, semak dengan guru'}]`);
     bhg('Soal jawab', d.soal_jawab, (x) => `${x.soalan} ${x.jawapan}`);
     bhg('Pesanan dan amalan', d.amalan, (x) => x.teks);
     b.push('Disusun AI daripada rakaman. Rujuk guru sebelum beramal atau menyebarkannya.', '');

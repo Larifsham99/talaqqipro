@@ -1,5 +1,5 @@
 // Tukar versi setiap kali fail app berubah.
-const VERSI = 'talaqqipro-1';
+const VERSI = 'talaqqipro-2';
 const FAIL = ['./', 'index.html', 'gaya.css', 'manifest.webmanifest', 'ikon/ikon.svg', 'ikon/ikon-192.png', 'ikon/ikon-512.png',
   'js/app.js', 'js/db.js', 'js/gemini.js', 'js/istilah.js', 'js/mp3.js', 'js/otak.js', 'js/pekerja-audio.js', 'js/pemotong.js',
   'js/quran.js', 'js/rakam.js', 'js/teks.js', 'vendor/lamejs.js', 'vendor/quran.json',

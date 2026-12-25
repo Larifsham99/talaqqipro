@@ -58,6 +58,7 @@ test('quran: padan ejaan biasa, separa ayat, dan tolak bukan ayat', () => {
   assert.match(r('قل هو الله أحد الله الصمد لم يلد ولم يولد'), / 112:1-3$/);
   assert.equal(semakDalil('quran', 'إنما الأعمال بالنيات وإنما لكل امرئ ما نوى').status, 'semak');
   assert.equal(semakDalil('arab', 'فرائض الوضوء ستة النية عند غسل الوجه'), null);
+  assert.equal(semakDalil('quran', 'مِن بَعْدِ').status, 'pendek');
   assert.equal(semakDalil('hadis', 'إنما الأعمال بالنيات').status, 'semak');
 });
 

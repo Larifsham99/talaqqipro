@@ -39,7 +39,8 @@ Ketepatan
 - Bahagian yang langsung tidak dapat didengar: tulis [tidak jelas].
 - Jangan tambah, ringkas, sambung ayat atau lengkapkan ayat Quran atau hadis daripada ingatan. Tulis hanya yang kedengaran.
 - Jika tiada ucapan, pulangkan baris kosong [].
-${pernah ? `- Pengguna pernah membetulkan (salah => betul). Guna hanya jika sesuai konteks: ${pernah}\n` : ''}
+${kelas.ilmu === 'Tajwid' ? `- Kelas ini kelas tajwid. Contoh bacaan, walaupun satu perkataan, ditulis dalam huruf Arab. Nama huruf yang disebut ditulis dalam rumi (contoh: nun, mim, qaf). Jika murid tersalah baca lalu guru membetulkan, tulis kedua-duanya seperti yang kedengaran.
+` : ''}${pernah ? `- Pengguna pernah membetulkan (salah => betul). Guna hanya jika sesuai konteks: ${pernah}\n` : ''}
 Bentuk
 - Satu baris untuk satu ayat atau isi, lebih kurang 5 hingga 20 saat.
 - jenis: "quran" jika membaca ayat Quran, "hadis" jika membaca teks hadis, "arab" untuk bacaan Arab lain seperti matan, "biasa" untuk syarahan. Asingkan bacaan Arab yang panjang kepada baris sendiri.`;
