@@ -40,7 +40,7 @@ try {
   await p.getByText('Enjin live: gemini-9.0-flash-lite').waitFor();
   await p.goto(url + '#/baru');
   await p.getByLabel('Kitab').fill("Matla' al-Badrain"); await p.getByLabel('Bab').fill('Bab wuduk'); await p.getByLabel('Guru').fill('Ustaz Ahmad');
-  await p.getByLabel('Ilmu').selectOption('Tajwid'); assert.match(await p.locator('#istilah').inputValue(), /izhar halqi/); await p.getByLabel('Ilmu').selectOption('Fiqh');
+  for (const i of ['Fiqh', 'Faraid']) await p.getByRole('checkbox', { name: i, exact: true }).check(); assert.match(await p.locator('#istilah').inputValue(), /akdariyyah/);
   await ambil('baru'); await klik('Mula rakam');
   await p.getByText('berhadis').waitFor({ timeout: 45000 });
   await klik('Penting!');
@@ -53,7 +53,7 @@ try {
   assert.equal(await p.getByText('هذا نص').count(), 0, 'dalil rekaan dibuang');
   await p.getByText("Al-Ma'idah 5:6").waitFor();
   const kuat = panggilan.find((x) => x.u.includes('9.0-flash:'));
-  assert.ok(kuat.b.contents[0].parts[0].inlineData.data.length > 50000); assert.ok(kuat.b.systemInstruction.parts[0].text.includes('Bab wuduk'));
+  assert.ok(kuat.b.contents[0].parts[0].inlineData.data.length > 50000); assert.ok(kuat.b.systemInstruction.parts[0].text.includes('Ilmu: Ceramah umum, Fiqh, Faraid')); assert.ok(kuat.b.systemInstruction.parts[0].text.includes('Bab wuduk'));
   await p.getByRole('tab', { name: 'Transkrip' }).click(); await ambil('transkrip');
   await p.getByRole('button', { name: 'berhadas' }).click(); await ambil('ragu');
   await p.waitForFunction(() => document.querySelector('dialog').open);
@@ -67,7 +67,7 @@ try {
   w.write('RIFF'); w.writeUInt32LE(36 + n * 2, 4); w.write('WAVEfmt ', 8); w.writeUInt32LE(16, 16); w.writeUInt16LE(1, 20); w.writeUInt16LE(1, 22); w.writeUInt32LE(16000, 24); w.writeUInt32LE(32000, 28); w.writeUInt16LE(2, 32); w.writeUInt16LE(16, 34); w.write('data', 36); w.writeUInt32LE(n * 2, 40);
   for (let i = 0; i < n; i++) w.writeInt16LE(Math.sin(i / 6) * 9000, 44 + i * 2);
   const fail = tmpdir() + '/talaqqi-ujian.wav'; writeFileSync(fail, w);
-  await p.goto(url + '#/baru'); await p.locator('#fail').setInputFiles(fail);
+  await p.goto(url + '#/baru'); assert.ok(await p.getByRole('checkbox', { name: 'Faraid', exact: true }).isChecked()); await p.locator('#fail').setInputFiles(fail);
   await p.getByText('Ringkasan').waitFor({ timeout: 30000 });
   assert.ok(panggilan.at(-1).u.includes('8.0-flash'), 'turun ke model lain');
   // Luar talian

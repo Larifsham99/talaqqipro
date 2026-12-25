@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { Pemotong, kuatkan } from '../js/pemotong.js';
 import { jadiMp3, tempohMp3 } from '../js/mp3.js';
 import { tandaBeza, betulkan, letakKata, sepadan, saat, masa } from '../js/teks.js';
+import { ILMU, tambahIlmu, buangIlmu, senaraiIlmu } from '../js/istilah.js';
 import { bina, cariAyat, semakDalil } from '../js/quran.js';
 
 const nada = (n, k = 0.3) => Float32Array.from({ length: n }, (_, i) => k * Math.sin(i / 5));
@@ -41,6 +42,14 @@ test('betulkan: perkataan penuh sahaja, teks asal disimpan', () => {
   assert.equal(b.asal, 'hadis tentang had');
   assert.equal(b.ragu.length, 0);
   assert.equal(letakKata('hadis', 'had'), -1);
+});
+
+test('ilmu campur: tambah dan buang tanpa mengusik istilah sendiri', () => {
+  let t = tambahIlmu(tambahIlmu('istilah saya', 'Fiqh'), 'Faraid');
+  assert.match(t, /akdariyyah/); assert.match(t, /tayammum/);
+  t = buangIlmu(t, 'Fiqh', ['Faraid']);
+  assert.match(t, /^istilah saya, /); assert.match(t, /akdariyyah/); assert.doesNotMatch(t, /tayammum/);
+  assert.deepEqual(senaraiIlmu(Object.keys(ILMU).join(', ')), Object.keys(ILMU));
 });
 
 test('masa dan carian', () => {

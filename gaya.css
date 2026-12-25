@@ -23,6 +23,10 @@ button:disabled{opacity:.5;cursor:default}
 .penuh{width:100%}
 label{display:block;font-weight:700;margin:1rem 0 .25rem}
 label.semak{display:flex;gap:.6rem;align-items:center;font-weight:400}
+fieldset{border:0;padding:0;margin:1rem 0;display:flex;flex-wrap:wrap;gap:.5rem}
+legend{font-weight:700;margin-bottom:.4rem;padding:0}
+label.cip{margin:0;font-weight:400;border:1.5px solid var(--garis);border-radius:.4rem;background:var(--kertas);padding:.5rem .7rem;min-height:2.75rem;display:flex;align-items:center;gap:.5rem;cursor:pointer}
+label.cip:has(:checked){border-color:var(--zaitun);background:#d5e6df;font-weight:700}
 input:not([type=checkbox]),select,textarea{font:inherit;width:100%;padding:.65rem .75rem;border:1.5px solid var(--garis);border-radius:.4rem;background:var(--kertas);color:inherit}
 input[type=checkbox]{width:1.3rem;height:1.3rem;accent-color:var(--zaitun)}
 textarea{min-height:7rem;resize:vertical}

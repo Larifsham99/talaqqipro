@@ -37,9 +37,11 @@ Ketepatan
 - Istilah di atas ialah petunjuk ejaan sahaja. Jangan masukkan istilah yang tidak disebut.
 - Jika tidak pasti sesuatu perkataan, tulis pilihan terbaik dalam teks dan senaraikan dalam "ragu": "kata" sama tepat seperti dalam teks, "pilihan" 1 hingga 3 kemungkinan lain. Lebih baik mengaku ragu daripada meneka diam-diam.
 - Bahagian yang langsung tidak dapat didengar: tulis [tidak jelas].
+- Guru sering melompat ke ilmu lain (contoh: daripada fiqh ke faraid, tasawuf atau sirah). Itu biasa. Bila topik berubah, pilih perkataan ikut topik semasa, bukan paksa kepada bab asal.
+- Angka, pecahan dan bahagian (contoh: satu perenam, dua pertiga) mesti tepat seperti disebut. Jangan kira semula atau betulkan. Jika ragu, tanda ragu.
 - Jangan tambah, ringkas, sambung ayat atau lengkapkan ayat Quran atau hadis daripada ingatan. Tulis hanya yang kedengaran.
 - Jika tiada ucapan, pulangkan baris kosong [].
-${kelas.ilmu === 'Tajwid' ? `- Kelas ini kelas tajwid. Contoh bacaan, walaupun satu perkataan, ditulis dalam huruf Arab. Nama huruf yang disebut ditulis dalam rumi (contoh: nun, mim, qaf). Jika murid tersalah baca lalu guru membetulkan, tulis kedua-duanya seperti yang kedengaran.
+${kelas.ilmu.includes('Tajwid') ? `- Kelas ini menyentuh tajwid. Contoh bacaan, walaupun satu perkataan, ditulis dalam huruf Arab. Nama huruf yang disebut ditulis dalam rumi (contoh: nun, mim, qaf). Jika murid tersalah baca lalu guru membetulkan, tulis kedua-duanya seperti yang kedengaran.
 ` : ''}${pernah ? `- Pengguna pernah membetulkan (salah => betul). Guna hanya jika sesuai konteks: ${pernah}\n` : ''}
 Bentuk
 - Satu baris untuk satu ayat atau isi, lebih kurang 5 hingga 20 saat.
@@ -157,6 +159,8 @@ export async function buatDhobit(kelas) {
 - istilah: istilah yang guru terangkan, dengan makna menurut guru.
 - dalil: ayat Quran atau hadis yang dibaca. Salin teks tepat seperti transkrip. maksud: menurut guru, kosongkan jika tidak disebut.
 - soal_jawab: soalan yang benar-benar ditanya dalam kelas. amalan: pesanan atau amalan yang guru suruh.
+- Kelas mungkin menyentuh beberapa ilmu. Jika begitu, mulakan setiap butir isi dengan nama ilmunya, contoh "Faraid: ...", dan susun mengikut ilmu.
+- Angka dan pecahan disalin tepat seperti transkrip. Jangan kira sendiri.
 - Jika guru menyebut khilaf, nyatakan kedua-dua pandangan. Senarai yang tiada isi dibiarkan kosong.
 - Perkataan diikuti (?) masih diragui. Jangan bina hukum di atasnya; kekalkan tanda (?).`,
     teks: `Ilmu: ${kelas.ilmu}\nKitab: ${kelas.kitab}\nBab: ${kelas.bab}\nGuru: ${kelas.guru}\n\n` + baris.map((b, i) => {

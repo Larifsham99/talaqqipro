@@ -2,7 +2,7 @@ import * as db from './db.js';
 import * as otak from './otak.js';
 import { kunci, ujiKunci } from './gemini.js';
 import { Rakaman, importFail } from './rakam.js';
-import { ILMU } from './istilah.js';
+import { ILMU, tambahIlmu, buangIlmu, senaraiIlmu } from './istilah.js';
 import { adaArab, betulkan, letakKata, masa, normal, sepadan } from './teks.js';
 import { sedia, semakDalil } from './quran.js';
 
@@ -131,17 +131,25 @@ async function baru() {
   const pilihan = (id, m) => el('datalist', { id }, [...new Set(lama.map((k) => k[m]).filter(Boolean))].map((v) => el('option', { value: v })));
   const akhir = lama[0];
   const f = {
-    ilmu: el('select', { id: 'ilmu' }, Object.keys(ILMU).map((i) => el('option', null, i))),
     kitab: el('input', { id: 'kitab', list: 'dk', placeholder: 'Matla\' al-Badrain', value: akhir?.kitab || '' }),
     bab: el('input', { id: 'bab', placeholder: 'Bab wuduk' }),
     guru: el('input', { id: 'guru', list: 'dg', placeholder: 'Nama ustaz', value: akhir?.guru || '' }),
     istilah: el('textarea', { id: 'istilah' }),
   };
   for (const [m, d] of [['kitab', 'dk'], ['guru', 'dg']]) f[m].setAttribute('list', d);
-  if (akhir) f.ilmu.value = akhir.ilmu;
-  const isiIstilah = () => { f.istilah.value = lama.find((k) => k.ilmu === f.ilmu.value && k.kitab === f.kitab.value.trim())?.istilah || ILMU[f.ilmu.value]; };
-  f.ilmu.onchange = f.kitab.onchange = isiIstilah; isiIstilah();
-  const data = () => ({ ilmu: f.ilmu.value, kitab: f.kitab.value.trim(), bab: f.bab.value.trim(), guru: f.guru.value.trim(), istilah: f.istilah.value.trim() });
+  const kotakIlmu = Object.keys(ILMU).map((i) => el('input', { type: 'checkbox', value: i, onchange: (e) => {
+    f.istilah.value = e.target.checked ? tambahIlmu(f.istilah.value, i) : buangIlmu(f.istilah.value, i, dipilih());
+  } }));
+  const dipilih = () => kotakIlmu.filter((x) => x.checked).map((x) => x.value);
+  const guna = (ilmu, istilah) => {
+    for (const x of kotakIlmu) x.checked = ilmu.includes(x.value);
+    f.istilah.value = istilah || ilmu.reduce(tambahIlmu, '');
+  };
+  const sama = () => lama.find((k) => k.kitab && k.kitab === f.kitab.value.trim());
+  // Kitab yang pernah dipelajari membawa balik ilmu dan istilahnya.
+  f.kitab.onchange = () => { const k = sama(); if (k) guna(senaraiIlmu(k.ilmu), k.istilah); };
+  if (sama()) f.kitab.onchange(); else guna(akhir ? senaraiIlmu(akhir.ilmu) : ['Ceramah umum']);
+  const data = () => ({ ilmu: dipilih().join(', ') || 'Ceramah umum', kitab: f.kitab.value.trim(), bab: f.bab.value.trim(), guru: f.guru.value.trim(), istilah: f.istilah.value.trim() });
   const cipta = async () => {
     const k = { id: crypto.randomUUID(), tarikh: Date.now(), tempoh: 0, tanda: [], status: 'rakam', ...data() };
     navigator.storage?.persist?.();
@@ -180,7 +188,7 @@ async function baru() {
   isi.replaceChildren(
     el('h1', null, 'Kelas baru'),
     el('p.kecil', null, 'Lagi lengkap maklumat ini, lagi tepat pilihan perkataan.'),
-    el('label', { htmlFor: 'ilmu' }, 'Ilmu'), f.ilmu,
+    el('fieldset', null, el('legend', null, 'Ilmu (boleh pilih lebih daripada satu)'), kotakIlmu.map((x) => el('label.cip', null, x, x.value))),
     el('label', { htmlFor: 'kitab' }, 'Kitab'), f.kitab, pilihan('dk', 'kitab'),
     el('label', { htmlFor: 'bab' }, 'Bab'), f.bab,
     el('label', { htmlFor: 'guru' }, 'Guru'), f.guru, pilihan('dg', 'guru'),
