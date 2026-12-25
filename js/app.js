@@ -3,6 +3,7 @@ import * as otak from './otak.js';
 import { kunci, ujiKunci } from './gemini.js';
 import { Rakaman, importFail } from './rakam.js';
 import { ILMU, tambahIlmu, buangIlmu, senaraiIlmu } from './istilah.js';
+import { LOGHAT, senaraiLoghat } from './loghat.js';
 import { adaArab, betulkan, letakKata, masa, normal, sepadan } from './teks.js';
 import { sedia, semakDalil } from './quran.js';
 
@@ -149,7 +150,14 @@ async function baru() {
   // Kitab yang pernah dipelajari membawa balik ilmu dan istilahnya.
   f.kitab.onchange = () => { const k = sama(); if (k) guna(senaraiIlmu(k.ilmu), k.istilah); };
   if (sama()) f.kitab.onchange(); else guna(akhir ? senaraiIlmu(akhir.ilmu) : ['Ceramah umum']);
-  const data = () => ({ ilmu: dipilih().join(', ') || 'Ceramah umum', kitab: f.kitab.value.trim(), bab: f.bab.value.trim(), guru: f.guru.value.trim(), istilah: f.istilah.value.trim() });
+  const kotakLoghat = Object.keys(LOGHAT).map((l) => el('input', { type: 'checkbox', value: l }));
+  // Guru yang sama, loghat yang sama.
+  f.guru.onchange = () => {
+    const k = lama.find((x) => x.guru && x.guru === f.guru.value.trim());
+    if (k) for (const x of kotakLoghat) x.checked = senaraiLoghat(k.loghat).includes(x.value);
+  };
+  f.guru.onchange();
+  const data = () => ({ loghat: kotakLoghat.filter((x) => x.checked).map((x) => x.value).join('; '), ilmu: dipilih().join(', ') || 'Ceramah umum', kitab: f.kitab.value.trim(), bab: f.bab.value.trim(), guru: f.guru.value.trim(), istilah: f.istilah.value.trim() });
   const cipta = async () => {
     const k = { id: crypto.randomUUID(), tarikh: Date.now(), tempoh: 0, tanda: [], status: 'rakam', ...data() };
     navigator.storage?.persist?.();
@@ -192,6 +200,7 @@ async function baru() {
     el('label', { htmlFor: 'kitab' }, 'Kitab'), f.kitab, pilihan('dk', 'kitab'),
     el('label', { htmlFor: 'bab' }, 'Bab'), f.bab,
     el('label', { htmlFor: 'guru' }, 'Guru'), f.guru, pilihan('dg', 'guru'),
+    el('fieldset', null, el('legend', null, 'Loghat guru (biar kosong jika tidak pasti)'), kotakLoghat.map((x) => el('label.cip', null, x, x.value))),
     el('label', { htmlFor: 'istilah' }, 'Istilah yang mungkin disebut'), f.istilah,
     el('div.deret', null, jana),
     el('div.nota', null, 'Minta izin guru sebelum merakam. Biarkan skrin hidup sepanjang kelas.'),

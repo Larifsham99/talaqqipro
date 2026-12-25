@@ -41,6 +41,7 @@ try {
   await p.goto(url + '#/baru');
   await p.getByLabel('Kitab').fill("Matla' al-Badrain"); await p.getByLabel('Bab').fill('Bab wuduk'); await p.getByLabel('Guru').fill('Ustaz Ahmad');
   for (const i of ['Fiqh', 'Faraid']) await p.getByRole('checkbox', { name: i, exact: true }).check(); assert.match(await p.locator('#istilah').inputValue(), /akdariyyah/);
+  await p.getByRole('checkbox', { name: 'Kelantan', exact: true }).check();
   await ambil('baru'); await klik('Mula rakam');
   await p.getByText('berhadis').waitFor({ timeout: 45000 });
   await klik('Penting!');
@@ -67,7 +68,8 @@ try {
   w.write('RIFF'); w.writeUInt32LE(36 + n * 2, 4); w.write('WAVEfmt ', 8); w.writeUInt32LE(16, 16); w.writeUInt16LE(1, 20); w.writeUInt16LE(1, 22); w.writeUInt32LE(16000, 24); w.writeUInt32LE(32000, 28); w.writeUInt16LE(2, 32); w.writeUInt16LE(16, 34); w.write('data', 36); w.writeUInt32LE(n * 2, 40);
   for (let i = 0; i < n; i++) w.writeInt16LE(Math.sin(i / 6) * 9000, 44 + i * 2);
   const fail = tmpdir() + '/talaqqi-ujian.wav'; writeFileSync(fail, w);
-  await p.goto(url + '#/baru'); assert.ok(await p.getByRole('checkbox', { name: 'Faraid', exact: true }).isChecked()); await p.locator('#fail').setInputFiles(fail);
+  await p.goto(url + '#/baru'); for (const x of panggilan) if (!x.b.contents[0].parts.at(-1).text.startsWith('Ilmu:')) assert.ok(x.b.systemInstruction.parts[0].text.includes('Loghat Kelantan'));
+  assert.ok(await p.getByRole('checkbox', { name: 'Kelantan', exact: true }).isChecked()); assert.ok(await p.getByRole('checkbox', { name: 'Faraid', exact: true }).isChecked()); await p.locator('#fail').setInputFiles(fail);
   await p.getByText('Ringkasan').waitFor({ timeout: 30000 });
   assert.ok(panggilan.at(-1).u.includes('8.0-flash'), 'turun ke model lain');
   // Luar talian

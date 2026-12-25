@@ -5,6 +5,7 @@ import { Pemotong, kuatkan } from '../js/pemotong.js';
 import { jadiMp3, tempohMp3 } from '../js/mp3.js';
 import { tandaBeza, betulkan, letakKata, sepadan, saat, masa } from '../js/teks.js';
 import { ILMU, tambahIlmu, buangIlmu, senaraiIlmu } from '../js/istilah.js';
+import { LOGHAT, petunjukLoghat } from '../js/loghat.js';
 import { bina, cariAyat, semakDalil } from '../js/quran.js';
 
 const nada = (n, k = 0.3) => Float32Array.from({ length: n }, (_, i) => k * Math.sin(i / 5));
@@ -50,6 +51,13 @@ test('ilmu campur: tambah dan buang tanpa mengusik istilah sendiri', () => {
   t = buangIlmu(t, 'Fiqh', ['Faraid']);
   assert.match(t, /^istilah saya, /); assert.match(t, /akdariyyah/); assert.doesNotMatch(t, /tayammum/);
   assert.deepEqual(senaraiIlmu(Object.keys(ILMU).join(', ')), Object.keys(ILMU));
+});
+
+test('loghat: petunjuk ikut pilihan, kelas lama tanpa loghat selamat', () => {
+  const p = petunjukLoghat('Kelantan; Utara (Kedah, Perlis, P. Pinang)');
+  assert.match(p, /royak=beritahu/); assert.match(p, /habaq=beritahu/); assert.doesNotMatch(p, /kamek/);
+  assert.match(petunjukLoghat(undefined), /tidak dinyatakan/);
+  for (const l of Object.values(LOGHAT)) assert.ok(l.kata.split(', ').every((x) => !x || x.includes('=')));
 });
 
 test('masa dan carian', () => {

@@ -2,6 +2,7 @@ import * as db from './db.js';
 import { tanya, RalatGemini } from './gemini.js';
 import { cantum, tempohMp3 } from './mp3.js';
 import { SEBUTAN_DEKAT } from './istilah.js';
+import { petunjukLoghat } from './loghat.js';
 import { tandaBeza, letakKata, saat, normal, perkataan } from './teks.js';
 import * as quran from './quran.js';
 
@@ -25,11 +26,14 @@ export function arahanTranskrip(kelas, ingatan) {
 
 Konteks kelas
 Ilmu: ${kelas.ilmu}. Kitab: ${kelas.kitab || 'tidak dinyatakan'}. Bab: ${kelas.bab || 'tidak dinyatakan'}. Guru: ${kelas.guru || 'tidak dinyatakan'}.
+${petunjukLoghat(kelas.loghat)}
 Istilah yang mungkin disebut: ${kelas.istilah}
 
 Bahasa
 - Guru bercampur Melayu (termasuk loghat) dan Arab, kadang Inggeris, bertukar pada bila-bila masa dalam satu ayat.
-- Ucapan Melayu dan istilah serapan ditulis dalam rumi. Jangan terjemah dan jangan baku-kan loghat.
+- Ucapan Melayu dan istilah serapan ditulis dalam rumi. Jangan terjemah.
+- Loghat: jika hanya sebutan yang berubah, guna ejaan biasa supaya mudah dibaca dan dicari (contoh: "make" bermaksud makan ditulis makan). Jika perkataannya memang khas loghat, kekalkan (contoh: sokmo, royak, habaq).
+- Kata nafi mengubah hukum. "dok" bermaksud tidak dalam Terengganu, tetapi sedang atau duduk dalam Utara dan Kelantan. "tok" bermaksud tidak dalam Kelantan, tetapi ini dalam Sarawak. Kekalkan perkataan itu seperti disebut, dan tanda ragu jika tidak jelas sama ada guru menafikan atau tidak.
 - Matan kitab, ayat, hadis dan frasa Arab yang dibaca ditulis dalam huruf Arab.
 
 Ketepatan
@@ -159,6 +163,8 @@ export async function buatDhobit(kelas) {
 - istilah: istilah yang guru terangkan, dengan makna menurut guru.
 - dalil: ayat Quran atau hadis yang dibaca. Salin teks tepat seperti transkrip. maksud: menurut guru, kosongkan jika tidak disebut.
 - soal_jawab: soalan yang benar-benar ditanya dalam kelas. amalan: pesanan atau amalan yang guru suruh.
+- Guru mungkin berloghat. Fahami maknanya dan tulis dhobit dalam bahasa baku. Berhati-hati dengan kata nafi loghat; jika tidak pasti guru menafikan atau tidak, tulis (?) pada butir itu.
+${petunjukLoghat(kelas.loghat)}
 - Kelas mungkin menyentuh beberapa ilmu. Jika begitu, mulakan setiap butir isi dengan nama ilmunya, contoh "Faraid: ...", dan susun mengikut ilmu.
 - Angka dan pecahan disalin tepat seperti transkrip. Jangan kira sendiri.
 - Jika guru menyebut khilaf, nyatakan kedua-dua pandangan. Senarai yang tiada isi dibiarkan kosong.
