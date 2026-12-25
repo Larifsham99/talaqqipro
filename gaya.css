@@ -1,0 +1,76 @@
+@font-face{font-family:Atkinson;src:url(fon/atkinson.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Atkinson;font-weight:700;src:url(fon/atkinson-bold.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Amiri;src:url(fon/amiri.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+/* Dakwat merah untuk isi penting, ikut adat manuskrip: matan merah, syarah hitam. */
+:root{--lantai:#e9efec;--kertas:#fbfdfb;--dakwat:#14302b;--pudar:#56706a;--zaitun:#0f4a41;--garis:#bccdc7;--merah:#b4232a;--ragu:#ffdc5e}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--lantai);color:var(--dakwat);font:1.0625rem/1.55 Atkinson,Amiri,system-ui,sans-serif;min-height:100dvh}
+#atas{display:flex;justify-content:space-between;align-items:center;background:var(--zaitun);padding:calc(env(safe-area-inset-top) + .35rem) 1rem .35rem}
+#atas a{color:#fff;text-decoration:none;padding:.6rem 0}
+#atas a:first-child{font-weight:700;font-size:1.15rem}
+main{max-width:44rem;margin:0 auto;padding:1.25rem 1rem calc(6rem + env(safe-area-inset-bottom));outline:0}
+h1{font-size:1.6rem;line-height:1.2;margin:0 0 .35rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:1.75rem 0 .5rem;color:var(--merah)}
+p{margin:.4rem 0}
+.kecil{font-size:.92rem;color:var(--pudar)}
+button,.butang{font:inherit;font-weight:700;border:1.5px solid var(--zaitun);background:transparent;color:var(--zaitun);border-radius:.5rem;padding:.6rem 1rem;min-height:2.85rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.utama{background:var(--zaitun);color:#fff}
+.bahaya{border-color:var(--merah);color:var(--merah)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--merah);outline-offset:2px}
+.deret{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
+.penuh{width:100%}
+label{display:block;font-weight:700;margin:1rem 0 .25rem}
+label.semak{display:flex;gap:.6rem;align-items:center;font-weight:400}
+input:not([type=checkbox]),select,textarea{font:inherit;width:100%;padding:.65rem .75rem;border:1.5px solid var(--garis);border-radius:.4rem;background:var(--kertas);color:inherit}
+input[type=checkbox]{width:1.3rem;height:1.3rem;accent-color:var(--zaitun)}
+textarea{min-height:7rem;resize:vertical}
+.nota{border-left:4px solid var(--ragu);padding:.3rem .8rem;margin:1rem 0}
+.senarai{list-style:none;margin:1rem 0;padding:0;border-top:1px solid var(--garis)}
+.senarai a{display:block;padding:.85rem 0;border-bottom:1px solid var(--garis);color:inherit;text-decoration:none}
+.senarai strong{display:block}
+.petikan{display:block;margin-top:.2rem}
+/* Rakam: gelap supaya tidak mengganggu jemaah dan jimat bateri */
+body.rakam{background:#0a2520;color:#dfeae6;--pudar:#9db8b0;--garis:#24483f;--kertas:#0f332c;--dakwat:#dfeae6}
+body.rakam #atas{display:none}
+body.rakam main{padding:0 1rem 13rem}
+.papan{position:sticky;top:0;background:#0a2520;padding:calc(env(safe-area-inset-top) + .8rem) 0 .6rem;border-bottom:1px solid var(--garis);z-index:1}
+.papan .atas{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.jam{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.aras{height:5px;background:var(--garis);border-radius:3px;overflow:hidden;margin:.4rem 0}
+.aras i{display:block;height:100%;background:#7fd1b9;transform-origin:left;transform:scaleX(0)}
+.amaran{background:var(--ragu);color:#2b2300;padding:.5rem .75rem;border-radius:.4rem;font-weight:700}
+.kawal{position:fixed;inset:auto 0 0;background:#0a2520;border-top:1px solid var(--garis);padding:.8rem 1rem calc(.8rem + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto;gap:.7rem;max-width:44rem;margin:auto}
+.kawal .penting{background:var(--merah);border-color:var(--merah);color:#fff;font-size:1.3rem;min-height:4.5rem}
+.kawal .tamat{border-color:#9db8b0;color:#dfeae6}
+.baris{display:grid;grid-template-columns:3.4rem 1fr;gap:.2rem .6rem;padding:.45rem 0;scroll-margin:5rem}
+.baris .teks{overflow-wrap:anywhere}
+.arab{font-family:Amiri,serif;font-size:1.5rem;line-height:2;direction:rtl;text-align:right}
+.minit{border:0;min-height:2.2rem;padding:0;font-weight:400;font-size:.92rem;color:var(--pudar);font-variant-numeric:tabular-nums;justify-content:flex-start;align-items:flex-start;text-decoration:underline;text-underline-offset:3px}
+.baris.kena .teks>p:first-child{color:var(--merah);font-weight:700}
+.baris.kena .teks>p.arab:first-child{font-weight:400}
+.baris.sorot{background:#d5e6df}
+.ragu{all:unset;cursor:pointer;background:var(--ragu);color:#2b2300;border-radius:.2rem;padding:.1rem .2rem;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ragu:focus-visible{outline:3px solid var(--merah)}
+.dalil{border-inline-start:3px solid var(--zaitun);padding-inline-start:.7rem;margin:.4rem 0}
+.dalil.semak{border-color:var(--ragu)}
+.ubah{border:0;min-height:2rem;padding:0;font-weight:400;font-size:.92rem;color:var(--pudar)}
+.tab{display:flex;gap:1.5rem;border-bottom:1px solid var(--garis);margin:1.2rem 0}
+.tab button{border:0;border-radius:0;padding:.6rem 0;color:var(--pudar)}
+.tab button[aria-selected=true]{color:var(--zaitun);box-shadow:inset 0 -3px var(--zaitun)}
+/* Dhobit: halaman kitab, matan berbingkai dan minit di hamisy */
+.kitab{background:var(--kertas);border:6px double var(--zaitun);padding:1rem 1rem 1.4rem}
+.kitab h2:first-child{margin-top:0}
+.kitab ul{list-style:none;margin:0;padding:0}
+.kitab li{display:grid;grid-template-columns:1fr 3rem;gap:.8rem;padding:.5rem 0;border-bottom:1px solid var(--garis)}
+.kitab li .minit{border-left:1px solid var(--garis);padding-left:.5rem;height:100%;border-radius:0}
+summary{cursor:pointer;padding:.5rem 0}
+.kitab dt{font-weight:700}
+dialog{border:0;border-radius:.8rem;padding:1.2rem;width:min(30rem,calc(100vw - 2rem));color:var(--dakwat);background:var(--kertas)}
+dialog::backdrop{background:#0a2520b3}
+.pilih{display:grid;gap:.5rem;margin:1rem 0}
+.pilih button{font-size:1.15rem}
+#roti{position:fixed;left:1rem;right:1rem;bottom:calc(1.2rem + env(safe-area-inset-bottom));margin:auto;max-width:28rem;background:var(--dakwat);color:#fff;border-radius:.5rem;padding:.75rem 1rem;z-index:5}
+#roti:empty{display:none}
+body.rakam #roti{bottom:8rem;background:#dfeae6;color:#14302b}
