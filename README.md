@@ -14,6 +14,8 @@ Tukar `VERSI` dalam `sw.js` setiap kali fail app berubah.
 
 Reka bentuk dan had: `docs/superpowers/specs/2026-12-25-talaqqipro-design.md`.
 
+Rekod penuh dan cara memasukkannya ke dalam perpustakaan-fiqh: `docs/REKOD-PENUH.md`.
+
 ## Sumber
 - Teks Al-Quran: quranenc.com melalui [quran-json](https://github.com/risan/quran-json), CC BY 4.0
 - MP3: [@breezystack/lamejs](https://www.npmjs.com/package/@breezystack/lamejs), LGPL 3.0
