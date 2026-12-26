@@ -5,7 +5,7 @@ export const adaArab = (s) => ARAB.test(s);
 
 export function normal(s) {
   return s.toLowerCase().replace(/\u0640/g, '').replace(HARAKAT, '')
-    .replace(/[ٱأإآ]/g, 'ا').replace(/ى/g, 'ي')
+    .replace(/[ٱأإآ]/g, 'ا').replace(/[ىی]/g, 'ي').replace(/ک/g, 'ك')
     .replace(/[^\p{L}\p{N}]+/gu, '');
 }
 
@@ -70,6 +70,43 @@ export function tandaBeza(draf, akhir, ingatan = []) {
   return out;
 }
 
+const token = (s) => (s.match(/\[tidak jelas\]|\S+/g) || []).filter((w) => normal(w));
+const kulit = (w) => (w === '[tidak jelas]' ? w : bersih(w));
+
+// Dua kali baca tulisan bercetak. Lebih ketat daripada tandaBeza: perkataan pendek
+// ("لا" lawan "لم"), yang tercicir dan yang terlebih pun ditanda. Harakat diabaikan.
+export function bandingCetak(lain, utama) {
+  const A = token(lain.map((b) => b.teks).join(' '));
+  const kata = utama.map((b) => token(b.teks));
+  const B = kata.flatMap((k, i) => k.map((w, j) => ({ w, i, j })));
+  const out = utama.map((x) => ({ ...x, ragu: [...(x.ragu || [])] }));
+  const tanda = ({ i, j }, ganti) => {
+    const teks = out[i].teks, w = kulit(kata[i][j]);
+    let kiri = '', dari = j;
+    const unik = (k) => { const p = letakKata(teks, k); return p >= 0 && letakKata(teks, k, p + 1) < 0; };
+    let k = w;
+    while (!unik(k) && dari > 0) { dari--; kiri = kata[i].slice(dari, j).join(' ').replace(/^[^\p{L}\p{N}[]+/u, '') + ' '; k = kiri + w; }
+    // Kejadian pertama tiada jiran kiri yang membezakannya; letakKata memang memilih yang pertama.
+    if (letakKata(teks, k) < 0) return;
+    const pilihan = ganti ? [kiri + ganti] : [];
+    const ada = out[i].ragu.find((r) => r.kata === k);
+    if (ada) ada.pilihan = [...new Set([...ada.pilihan, ...pilihan])]; else out[i].ragu.push({ kata: k, pilihan });
+  };
+  let pi = -1, pj = -1;
+  for (const [i, j] of [...selari(A.map(normal), B.map((x) => normal(x.w))), [A.length, B.length]]) {
+    const a = A.slice(pi + 1, i).map(kulit), b = B.slice(pj + 1, j);
+    if (b.length) b.forEach((x, k) => tanda(x, a.length === b.length ? a[k] : a.length && b.length === 1 && a.length <= 6 ? a.join(' ') : ''));
+    else if (a.length && B.length) {
+      const dekat = a.length <= 6;
+      if (pj >= 0) tanda(B[pj], dekat && [kulit(B[pj].w), ...a].join(' '));
+      else tanda(B[0], dekat && [...a, kulit(B[0].w)].join(' '));
+    }
+    pi = i; pj = j;
+  }
+  B.forEach((x) => { if (x.w === '[tidak jelas]') tanda(x, ''); });
+  return out;
+}
+
 // Cari kata sebagai perkataan penuh, bukan serpihan ("had" dalam "hadis").
 export function letakKata(teks, kata, dari = 0) {
   if (!kata) return -1;
@@ -87,6 +124,15 @@ export function betulkan(baris, kata, betul) {
     b.asal = baris.asal ?? baris.teks;
     b.teks = baris.teks.slice(0, i) + betul + baris.teks.slice(i + kata.length);
   }
+  return b;
+}
+
+// Seperti betulkan, tetapi tanda lain yang bertindih dengan perkataan itu turut dikemas, bukan hilang.
+export function betulkanCetak(baris, kata, betul) {
+  const b = betulkan(baris, kata, betul);
+  const tukar = (s) => { const i = letakKata(s, kata); return i < 0 ? s : s.slice(0, i) + betul + s.slice(i + kata.length); };
+  b.ragu = b.ragu.map((r) => (letakKata(b.teks, r.kata) >= 0 ? r : { kata: tukar(r.kata), pilihan: r.pilihan.map(tukar) }))
+    .filter((r) => letakKata(b.teks, r.kata) >= 0);
   return b;
 }
 

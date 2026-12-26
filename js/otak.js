@@ -5,6 +5,7 @@ import { SEBUTAN_DEKAT } from './istilah.js';
 import { petunjukLoghat } from './loghat.js';
 import { tandaBeza, letakKata, saat, normal, perkataan, tandaRagu } from './teks.js';
 import * as quran from './quran.js';
+import { teksRujukan } from './kitab.js';
 
 const T = (type, x) => ({ type, ...x });
 const S = T('STRING'), N = T('INTEGER');
@@ -20,7 +21,7 @@ const SKEMA_BARIS = objek({
   })),
 });
 
-export function arahanTranskrip(kelas, ingatan) {
+export function arahanTranskrip(kelas, ingatan, teksKitab = '') {
   const pernah = ingatan.slice().sort((a, b) => b.kali - a.kali).slice(0, 80).map((i) => `${i.salah} => ${i.betul}`).join('; ');
   return `Kamu jurutulis pengajian talaqqi di Malaysia. Transkrip audio kata demi kata.
 
@@ -28,7 +29,14 @@ Konteks kelas
 Ilmu: ${kelas.ilmu}. Kitab: ${kelas.kitab || 'tidak dinyatakan'}. Bab: ${kelas.bab || 'tidak dinyatakan'}. Guru: ${kelas.guru || 'tidak dinyatakan'}.
 ${petunjukLoghat(kelas.loghat)}
 Istilah yang mungkin disebut: ${kelas.istilah}
-
+${teksKitab ? `
+Teks kitab yang sedang dipelajari, untuk rujukan ejaan matan dan istilah sahaja:
+<<<
+${teksKitab}
+>>>
+- Guru mungkin membaca sebahagian, melangkau, atau menyebut lain daripada kitab. Tulis apa yang kedengaran, bukan apa yang tertulis dalam kitab. Jangan masukkan ayat kitab yang guru tidak sebut.
+- Jika bunyi berbeza daripada kitab, tulis ikut bunyi dan tanda ragu dengan perkataan kitab sebagai pilihan. (?) dalam teks kitab bermaksud bacaannya belum pasti.
+` : ''}
 Bahasa
 - Guru bercampur Melayu (termasuk loghat) dan Arab, kadang Inggeris, bertukar pada bila-bila masa dalam satu ayat.
 - Ucapan Melayu dan istilah serapan ditulis dalam rumi. Jangan terjemah.
@@ -71,7 +79,7 @@ async function semakBaris(baris) {
   return baris.map((b) => ({ ...b, dalil: quran.semakDalil(b.jenis, b.teks) }));
 }
 
-const setia = (kelas) => db.semua('ingatan').then((i) => arahanTranskrip(kelas, i));
+const setia = async (kelas) => arahanTranskrip(kelas, await db.semua('ingatan'), await teksRujukan(kelas.kitabId));
 
 export async function live(kelas, seg, sebelum) {
   const { data: mp3 } = await db.ambil('audio', [seg.kelasId, seg.no]);
@@ -210,10 +218,11 @@ export function siapkan(id, lapor = () => {}) {
 export const sedangSiapkan = (id) => jalan.has(id);
 
 export async function janaIstilah(kelas) {
+  const rujukan = await teksRujukan(kelas.kitabId);
   const { data } = await tanya({
     peranan: 'ringan', skema: objek({ istilah: senarai(S) }),
-    sistem: 'Senaraikan istilah yang lazim disebut dalam bab pengajian yang diberi, untuk membantu ejaan transkrip. Ejaan rumi seperti digunakan di pondok dan masjid Malaysia. Istilah sahaja, tanpa huraian, 30 hingga 60 istilah.',
-    teks: `Ilmu: ${kelas.ilmu}\nKitab: ${kelas.kitab}\nBab: ${kelas.bab}`,
+    sistem: 'Senaraikan istilah yang lazim disebut dalam bab pengajian yang diberi, untuk membantu ejaan transkrip. Ejaan rumi seperti digunakan di pondok dan masjid Malaysia. Istilah sahaja, tanpa huraian, 30 hingga 60 istilah. Jika teks kitab diberi, ambil istilah daripada teks itu dahulu.',
+    teks: `Ilmu: ${kelas.ilmu}\nKitab: ${kelas.kitab}\nBab: ${kelas.bab}` + (rujukan && `\n\nTeks kitab:\n${rujukan}`),
   });
   return (data.istilah || []).join(', ');
 }

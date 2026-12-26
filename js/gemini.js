@@ -69,9 +69,10 @@ export function base64(u8) {
 const habis = new Map(); // model -> masa boleh cuba semula
 
 // Minta JSON ikut skema. Model habis had => turun ke model seterusnya.
-export async function tanya({ peranan, sistem, teks, mp3, skema }) {
+export async function tanya({ peranan, sistem, teks, mp3, imej, skema }) {
   const parts = [];
   if (mp3) parts.push({ inlineData: { mimeType: 'audio/mp3', data: base64(mp3) } });
+  if (imej) parts.push({ inlineData: { mimeType: 'image/jpeg', data: base64(imej) } });
   parts.push({ text: teks });
   const badan = {
     systemInstruction: { parts: [{ text: sistem }] },

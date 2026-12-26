@@ -4,50 +4,18 @@ import { kunci, ujiKunci } from './gemini.js';
 import { Rakaman, importFail } from './rakam.js';
 import { ILMU, tambahIlmu, buangIlmu, senaraiIlmu } from './istilah.js';
 import { LOGHAT, senaraiLoghat } from './loghat.js';
-import { adaArab, betulkan, letakKata, masa, normal, sepadan, tandaRagu, teksPoint, PESANAN } from './teks.js';
+import { betulkan, letakKata, masa, normal, sepadan, tandaRagu, teksPoint, PESANAN } from './teks.js';
 import { sedia, semakDalil } from './quran.js';
+import { isi, kotak, el, roti, teksEl, teksRagu, dalilEl, tanyaPengguna } from './ui.js';
+import { semuaMuka, petikan } from './kitab.js';
+import { halamanKitab, senaraiKitab } from './halaman-kitab.js';
 
-const isi = document.getElementById('isi');
-const kotak = document.getElementById('kotak');
 let rakaman = null;
 let bersihkan = () => {};
 const kerja = new Map(); // kelasId -> teks kemajuan
 
-// ---- alat kecil ----
-function el(tag, sifat, ...anak) {
-  const [n, ...kelas] = tag.split('.');
-  const e = document.createElement(n || 'div');
-  if (kelas.length) e.className = kelas.join(' ');
-  for (const [k, v] of Object.entries(sifat || {})) {
-    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-    else if (k in e && k !== 'list' && k !== 'form') e[k] = v;
-    else if (v !== false && v != null) e.setAttribute(k, v);
-  }
-  e.append(...anak.flat().filter((x) => x != null && x !== false));
-  return e;
-}
-let masaRoti;
-function roti(t) {
-  const r = document.getElementById('roti');
-  r.textContent = t; clearTimeout(masaRoti);
-  masaRoti = setTimeout(() => { r.textContent = ''; }, 5000);
-}
 const tarikh = (t) => new Date(t).toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const tajuk = (k) => [k.kitab, k.bab].filter(Boolean).join(', ') || k.dhobit?.tajuk || 'Pengajian';
-const arab = (s) => { const w = s.split(/\s+/); return w.filter(adaArab).length > w.length / 2; };
-const teksEl = (s, tag = 'p') => el(tag + (arab(s) ? '.arab' : ''), { dir: 'auto', lang: arab(s) ? 'ar' : null }, s);
-
-function tanyaPengguna(soalan, ya, tidak = 'Batal', bahaya = false) {
-  return new Promise((ok) => {
-    const tutup = (v) => { ok(v); kotak.close(); };
-    kotak.replaceChildren(el('p', null, soalan), el('div.deret', null,
-      el(bahaya ? 'button.bahaya' : 'button.utama', { onclick: () => tutup(true) }, ya),
-      el('button', { onclick: () => tutup(false) }, tidak)));
-    kotak.onclose = () => ok(false);
-    kotak.showModal();
-  });
-}
-
 function muatTurun(nama, kandungan, jenis) {
   const a = el('a', { href: URL.createObjectURL(new Blob([kandungan], { type: jenis })), download: nama });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
@@ -157,7 +125,28 @@ async function baru() {
     if (k) for (const x of kotakLoghat) x.checked = senaraiLoghat(k.loghat).includes(x.value);
   };
   f.guru.onchange();
-  const data = () => ({ loghat: kotakLoghat.filter((x) => x.checked).map((x) => x.value).join('; '), ilmu: dipilih().join(', ') || 'Ceramah umum', kitab: f.kitab.value.trim(), bab: f.bab.value.trim(), guru: f.guru.value.trim(), istilah: f.istilah.value.trim() });
+  const kitabAda = await db.semua('kitab');
+  const teksKitab = el('select', { id: 'teks-kitab', onchange: async () => {
+    const k = kitabAda.find((x) => x.id === teksKitab.value);
+    notaKitab.textContent = '';
+    if (!k) return;
+    f.kitab.value = k.kitab; f.bab.value = k.bab; f.kitab.onchange();
+    const muka = await semuaMuka(k.id), p = petikan(muka.filter((m) => m.baris.length));
+    if (teksKitab.value !== k.id) return;
+    const ragu = muka.reduce((a, m) => a + m.baris.reduce((b, x) => b + x.ragu.length, 0), 0);
+    notaKitab.textContent = [
+      p.jumlah < muka.length && `${muka.length - p.jumlah} muka belum dibaca.`,
+      p.guna < p.jumlah && `Bab ini panjang. Hanya ${p.guna} muka pertama akan dirujuk.`,
+      ragu > 0 && `${ragu} perkataan masih ragu. Lebih baik disemak dahulu.`,
+    ].filter(Boolean).join(' ');
+  } }, el('option', { value: '' }, 'Tiada'), kitabAda.map((k) => el('option', { value: k.id }, tajuk(k))));
+  const notaKitab = el('p.kecil', { role: 'status' });
+  // Nama ditukar selepas memilih: jangan rujuk teks bab yang salah.
+  f.kitab.oninput = f.bab.oninput = () => {
+    const k = kitabAda.find((x) => x.id === teksKitab.value);
+    if (k && (k.kitab !== f.kitab.value.trim() || k.bab !== f.bab.value.trim())) { teksKitab.value = ''; notaKitab.textContent = 'Teks kitab tidak lagi dirujuk kerana nama kitab atau bab berubah.'; }
+  };
+  const data = () => ({ kitabId: teksKitab.value, loghat: kotakLoghat.filter((x) => x.checked).map((x) => x.value).join('; '), ilmu: dipilih().join(', ') || 'Ceramah umum', kitab: f.kitab.value.trim(), bab: f.bab.value.trim(), guru: f.guru.value.trim(), istilah: f.istilah.value.trim() });
   const cipta = async () => {
     const k = { id: crypto.randomUUID(), tarikh: Date.now(), tempoh: 0, tanda: [], status: 'rakam', ...data() };
     navigator.storage?.persist?.();
@@ -197,6 +186,7 @@ async function baru() {
     el('h1', null, 'Kelas baru'),
     el('p.kecil', null, 'Lagi lengkap maklumat ini, lagi tepat pilihan perkataan.'),
     el('fieldset', null, el('legend', null, 'Ilmu (boleh pilih lebih daripada satu)'), kotakIlmu.map((x) => el('label.cip', null, x, x.value))),
+    kitabAda.length ? el('div', null, el('label', { htmlFor: 'teks-kitab' }, 'Rujuk teks daripada Kitab Saya'), teksKitab, notaKitab) : '',
     el('label', { htmlFor: 'kitab' }, 'Kitab'), f.kitab, pilihan('dk', 'kitab'),
     el('label', { htmlFor: 'bab' }, 'Bab'), f.bab,
     el('label', { htmlFor: 'guru' }, 'Guru'), f.guru, pilihan('dg', 'guru'),
@@ -204,7 +194,7 @@ async function baru() {
     el('label', { htmlFor: 'istilah' }, 'Istilah yang mungkin disebut'), f.istilah,
     el('div.deret', null, jana),
     el('div.nota', null, 'Minta izin guru sebelum merakam. Biarkan skrin hidup sepanjang kelas.'),
-    !kunci() && el('div.nota', null, 'Kunci Gemini belum ada. Rakaman tetap disimpan, tetapi transkrip menunggu kunci. ', el('a', { href: '#/tetapan' }, 'Masukkan kunci')),
+    kunci() ? '' : el('div.nota', null, 'Kunci Gemini belum ada. Rakaman tetap disimpan, tetapi transkrip menunggu kunci. ', el('a', { href: '#/tetapan' }, 'Masukkan kunci')),
     status, mula,
     el('label', { htmlFor: 'fail' }, 'Atau import audio kelas lama'), fail);
 }
@@ -247,29 +237,6 @@ function halamanRakam() {
     senarai,
     el('.kawal', null, el('button.penting', { onclick: async () => { roti(`Ditanda penting pada ${masa(await r.tanda())}`); navigator.vibrate?.(40); } }, 'Penting!'), tamat));
   tambah(r.baris); kemasGiliran();
-}
-
-function teksRagu(b, tekan) {
-  const p = teksEl(b.teks); p.replaceChildren();
-  const letak = (b.ragu || []).map((r) => ({ r, i: letakKata(b.teks, r.kata) })).filter((x) => x.i >= 0).sort((x, y) => x.i - y.i);
-  let j = 0;
-  for (const { r, i } of letak) {
-    if (i < j) continue;
-    p.append(b.teks.slice(j, i), tekan ? el('button.ragu', { onclick: () => tekan(r), title: 'Ragu. Tekan untuk semak.' }, r.kata) : el('mark.ragu', null, r.kata));
-    j = i + r.kata.length;
-  }
-  p.append(b.teks.slice(j));
-  return p;
-}
-
-function dalilEl(d, ringkas) {
-  if (!d) return null;
-  if (d.status === 'pendek') return el('p.kecil', null, 'Terlalu pendek untuk dipadankan dengan mushaf.');
-  if (ringkas && d.status === 'padan') return ringkas === 'live' ? el('p.kecil', null, `Sepadan dengan ${d.rujukan}`)
-    : el('details', null, el('summary.kecil', null, `Sepadan dengan ${d.rujukan}. Lihat teks mushaf`), dalilEl(d));
-  return d.status === 'padan'
-    ? el('.dalil', null, el('p.arab', { lang: 'ar', dir: 'rtl' }, d.mushaf), el('p.kecil', null, `${d.rujukan}, teks mushaf`))
-    : el('.dalil.semak', null, el('p.kecil', null, 'Belum disahkan. Semak dengan guru.'));
 }
 
 async function siapkan(id) {
@@ -452,14 +419,14 @@ async function tetapan() {
     el('h2', null, 'Kunci Gemini percuma'),
     el('p', null, 'Ambil kunci di ', el('a', { href: 'https://aistudio.google.com/apikey', target: '_blank', rel: 'noopener' }, 'Google AI Studio'), ' dengan akaun Google. Jangan hidupkan billing pada projek itu, supaya kos kekal 0.'),
     el('form', { onsubmit: simpan }, el('label', { htmlFor: 'kunci' }, 'Kunci'), k, el('div.deret', null, el('button.utama', null, 'Simpan dan uji'))), status,
-    el('div.nota', null, 'Kunci disimpan dalam telefon ini sahaja. Audio dihantar kepada Google untuk ditranskrip, dan Google boleh menggunakan data tier percuma untuk menambah baik produknya. Jangan rakam perkara sulit.'),
+    el('div.nota', null, 'Kunci disimpan dalam telefon ini sahaja. Audio dan gambar kitab dihantar kepada Google untuk dibaca, dan Google boleh menggunakan data tier percuma untuk menambah baik produknya. Jangan rakam atau ambil gambar perkara sulit.'),
     el('h2', null, 'Mic'),
     el('label.semak', null, tapis, 'Tapis bunyi kipas dan aircond'),
     el('p.kecil', null, 'Cuba jika tempat bising. Tutup semula jika suara ustaz dari jauh menjadi putus-putus.'),
     el('h2', null, 'Pembetulan yang app ingat'),
     ingatan.length ? el('ul.senarai', null, ingatan.map((i) => el('li.deret', null, el('span', { dir: 'auto' }, `${i.salah} menjadi ${i.betul}`), el('button', { onclick: async () => { await db.buang('ingatan', i.id); tetapan(); } }, 'Lupakan')))) : el('p', null, 'Belum ada. App belajar setiap kali kamu membetulkan perkataan ragu.'),
     el('h2', null, 'Sandaran'),
-    el('p', null, 'Semua kelas berada dalam telefon ini sahaja. Simpan sandaran selalu. Audio tidak termasuk.', guna?.usage ? ` Ruang digunakan: ${Math.round(guna.usage / 1048576)} MB.` : ''),
+    el('p', null, 'Semua kelas dan kitab berada dalam telefon ini sahaja. Simpan sandaran selalu. Audio dan gambar kitab tidak termasuk.', guna?.usage ? ` Ruang digunakan: ${Math.round(guna.usage / 1048576)} MB.` : ''),
     el('div.deret', null, el('button', { onclick: async () => muatTurun(`talaqqipro-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(await db.sandaran()), 'application/json') }, 'Muat turun sandaran')),
     el('label', { htmlFor: 'pulih' }, 'Pulihkan daripada fail'), pulih,
     el('p.kecil', null, 'Teks Al-Quran: The Noble Qur\'an Encyclopedia (quranenc.com) melalui quran-json, CC BY 4.0. Pengekod MP3: lamejs, LGPL 3.0.'));
@@ -468,12 +435,14 @@ async function tetapan() {
 async function laluan() {
   bersihkan(); bersihkan = () => {};
   if (kotak.open) kotak.close();
-  const [, h, id, t] = location.hash.split('/');
+  const [, h, id, t, baris] = location.hash.split('/');
   try {
     if (h === 'baru') await (rakaman ? location.replace('#/rakam') : baru());
     else if (h === 'rakam') halamanRakam();
     else if (h === 'kelas') await kelas(id, t == null ? null : Number(t));
     else if (h === 'tetapan') await tetapan();
+    else if (h === 'kitab' && id) await halamanKitab(id, t, baris, (f) => { bersihkan = f; });
+    else if (h === 'kitab') await senaraiKitab();
     else await utama();
   } catch (e) { isi.replaceChildren(el('h1', null, 'Halaman gagal dibuka'), el('p', null, e.message)); }
   if (t == null) scrollTo(0, 0);

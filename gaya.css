@@ -8,7 +8,8 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--lantai);color:var(--dakwat);font:1.0625rem/1.55 Atkinson,Amiri,system-ui,sans-serif;min-height:100dvh}
 #atas{display:flex;justify-content:space-between;align-items:center;background:var(--zaitun);padding:calc(env(safe-area-inset-top) + .35rem) 1rem .35rem}
 #atas a{color:#fff;text-decoration:none;padding:.6rem 0}
-#atas a:first-child{font-weight:700;font-size:1.15rem}
+#atas nav{display:flex;gap:1.2rem}
+#atas>a:first-child{font-weight:700;font-size:1.15rem}
 main{max-width:44rem;margin:0 auto;padding:1.25rem 1rem calc(6rem + env(safe-area-inset-bottom));outline:0}
 h1{font-size:1.6rem;line-height:1.2;margin:0 0 .35rem;text-wrap:balance}
 h2{font-size:1.15rem;margin:1.75rem 0 .5rem;color:var(--merah)}
@@ -74,6 +75,19 @@ body.rakam main{padding:0 1rem 13rem}
 .point li::before{content:counter(p) ".";font-weight:700;color:var(--merah)}
 summary{cursor:pointer;padding:.5rem 0}
 .kitab dt{font-weight:700}
+/* Kitab Saya */
+.muka{margin:1.2rem 0;scroll-margin:1rem}
+.muka>h2{margin:0 0 .4rem}
+.muka .alinea{padding:.35rem 0;scroll-margin:5rem}
+.muka .alinea.tajuk>p:first-child{color:var(--merah);font-weight:700}
+.muka .alinea.hamisy{border-inline-start:3px solid var(--garis);padding-inline-start:.7rem}
+.muka .alinea.sorot{background:#d5e6df}
+.kaki{border-top:1px solid var(--garis);margin:.8rem 0 0;padding-top:.8rem}
+.kaki button{min-height:2.75rem;padding:.4rem .8rem;font-size:.95rem}
+.gambar{overflow:auto;height:45vh;height:45dvh;border:1px solid var(--garis);background:#fff;touch-action:pan-x pan-y}
+.gambar img{display:block;width:100%}
+.gambar.besar img{width:220%}
+.sorok{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 dialog{border:0;border-radius:.8rem;padding:1.2rem;width:min(30rem,calc(100vw - 2rem));color:var(--dakwat);background:var(--kertas)}
 dialog::backdrop{background:#0a2520b3}
 .pilih{display:grid;gap:.5rem;margin:1rem 0}

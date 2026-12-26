@@ -1,11 +1,18 @@
-const STOR = { kelas: 'id', segmen: ['kelasId', 'no'], audio: ['kelasId', 'no'], akhir: ['kelasId', 'blok'], ingatan: 'id' };
+const STOR = { kelas: 'id', segmen: ['kelasId', 'no'], audio: ['kelasId', 'no'], akhir: ['kelasId', 'blok'], ingatan: 'id',
+  kitab: 'id', muka: ['kitabId', 'no'], gambar: ['kitabId', 'no'] };
 let janji;
 
 function buka() {
   return (janji ||= new Promise((ok, gagal) => {
-    const r = indexedDB.open('talaqqipro', 1);
-    r.onupgradeneeded = () => Object.entries(STOR).forEach(([n, keyPath]) => r.result.createObjectStore(n, { keyPath }));
-    r.onsuccess = () => ok(r.result);
+    const r = indexedDB.open('talaqqipro', 2);
+    r.onupgradeneeded = () => Object.entries(STOR).forEach(([n, keyPath]) => {
+      if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath });
+    });
+    r.onblocked = () => { janji = null; gagal(new Error('TalaqqiPro terbuka di tab lain. Tutup tab itu, kemudian buka semula app.')); };
+    r.onsuccess = () => {
+      r.result.onversionchange = () => { r.result.close(); janji = null; };
+      ok(r.result);
+    };
     r.onerror = () => { janji = null; gagal(r.error); };
   }));
 }
@@ -43,12 +50,24 @@ export const buangKelas = (id) => tx(['kelas', 'segmen', 'audio', 'akhir'], 'rea
 });
 export const buangAudio = (id) => tx('audio', 'readwrite', (t) => { t.objectStore('audio').delete(julat(id)); });
 
+// Muka dan gambarnya mesti masuk bersama.
+export const simpanMuka = (muka, data) => tx(['muka', 'gambar'], 'readwrite', (t) => {
+  t.objectStore('muka').put(muka);
+  t.objectStore('gambar').put({ kitabId: muka.kitabId, no: muka.no, data });
+});
+export const buangMuka = (id, no) => tx(['muka', 'gambar'], 'readwrite', (t) => { for (const s of ['muka', 'gambar']) t.objectStore(s).delete([id, no]); });
+export const buangKitab = (id) => tx(['kitab', 'muka', 'gambar'], 'readwrite', (t) => {
+  t.objectStore('kitab').delete(id);
+  for (const s of ['muka', 'gambar']) t.objectStore(s).delete(julat(id));
+});
+
+const SANDAR = ['kelas', 'segmen', 'akhir', 'ingatan', 'kitab', 'muka'];
 export async function sandaran() {
-  const [kelas, segmen, akhir, ingatan] = await Promise.all(['kelas', 'segmen', 'akhir', 'ingatan'].map((s) => semua(s)));
-  return { app: 'talaqqipro', versi: 1, kelas, segmen, akhir, ingatan };
+  const isi = await Promise.all(SANDAR.map((s) => semua(s)));
+  return { app: 'talaqqipro', versi: 2, ...Object.fromEntries(SANDAR.map((s, i) => [s, isi[i]])) };
 }
 export function pulih(d) {
   if (d?.app !== 'talaqqipro' || !Array.isArray(d.kelas)) throw new Error('Fail ini bukan sandaran TalaqqiPro.');
-  const s = ['kelas', 'segmen', 'akhir', 'ingatan'];
+  const s = SANDAR;
   return tx(s, 'readwrite', (t) => { for (const n of s) for (const v of d[n] || []) t.objectStore(n).put(v); });
 }
