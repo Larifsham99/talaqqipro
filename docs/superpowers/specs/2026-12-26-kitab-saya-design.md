@@ -20,13 +20,13 @@
 6. Kelas baru: pilih kitab dan bab. Teksnya menjadi rujukan ejaan sahaja (maksimum 30,000 huruf). Dhobit tetap dibina daripada transkrip sahaja.
 
 ## Data
-IndexedDB versi 2: `kitab`, `muka`, `gambar`. Sandaran memuatkan teks, bukan gambar.
+IndexedDB berasingan `talaqqipro-kitab`: `kitab`, `muka`, `gambar`. `talaqqipro` kekal versi 1 kerana dikongsi dengan app perpustakaan-fiqh. Sandaran memuatkan teks, bukan gambar.
 
 ## Langkah bina
 1. `teks.js`: `bandingCetak`, padanan huruf Jawi. `gambar.js`: `nilaiGambar`. Ujian teras.
-2. `db.js` naik versi tanpa menyentuh kelas lama; `kitab.js`: baca, sambung semula, teks rujukan.
+2. `db.js`: pangkalan data kitab berasingan; `kitab.js`: baca, sambung semula, teks rujukan.
 3. `ui.js` (dipisah daripada `app.js`), `halaman-kitab.js`, pilihan dalam Kelas baru.
-4. Ujian aliran penuh, termasuk naik versi pangkalan data lama, gambar kabur, had harian habis.
+4. Ujian aliran penuh, termasuk kelas lama kekal, gambar kabur, had harian habis.
 
 ## Had
 - PDF belum disokong. Tangkap skrin muka PDF itu.

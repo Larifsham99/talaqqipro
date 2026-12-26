@@ -45,7 +45,7 @@ for (const [n, tapis] of [['jelas', 'none'], ['kabur', 'blur(7px)']]) {
 }
 await lukis.close();
 try {
-  // Pengguna lama: pangkalan data versi 1 mesti naik versi tanpa kehilangan kelas.
+  // Pengguna lama, dan app perpustakaan yang berkongsi data: kelas kekal, versi pangkalan data tidak berubah.
   await p.goto(url + 'manifest.webmanifest');
   await p.evaluate(() => new Promise((ok, gagal) => {
     const r = indexedDB.open('talaqqipro', 1);
@@ -78,6 +78,7 @@ try {
   await p.goto(url + '#/kitab'); await p.getByRole('searchbox').fill('وضوء شرط'); await p.locator('.petikan').first().waitFor(); await ambil('kitab-carian');
   await p.locator('.petikan').nth(1).click(); await p.locator('.sorot').waitFor();
   const sandar = await p.evaluate(async () => { const db = await import('/js/db.js'); const s = JSON.parse(JSON.stringify(await db.sandaran())); await db.pulih({ app: 'talaqqipro', kelas: [] }); await db.pulih(s); return s; });
+  assert.deepEqual(await p.evaluate(async () => (await indexedDB.databases()).map((d) => d.name + d.version).sort()), ['talaqqipro-kitab1', 'talaqqipro1']);
   assert.equal(sandar.muka.length, 2); assert.equal(sandar.gambar, undefined);
   await p.goto(url + '#/baru');
   await p.getByLabel('Rujuk teks daripada Kitab Saya').selectOption({ label: "Matla' al-Badrain, Bab wuduk" }); await p.getByText('perkataan masih ragu').waitFor();
