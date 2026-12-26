@@ -107,3 +107,13 @@ export function sepadan(teks, soalan) {
   const q = soalan.split(/\s+/).map(normal).filter(Boolean);
   return q.length > 0 && q.every((w) => t.includes(w));
 }
+
+// Letak (?) selepas setiap perkataan ragu yang belum bertanda.
+export const tandaRagu = (teks, ragu) => (ragu || []).reduce((t, r) => {
+  const i = letakKata(t, r.kata), j = i + (r.kata?.length || 0);
+  return i < 0 || t.startsWith('(?)', j) ? t : t.slice(0, j) + '(?)' + t.slice(j);
+}, teks);
+
+export const PESANAN = 'Disusun AI daripada rakaman. Rujuk guru sebelum beramal atau menyebarkannya.';
+export const teksPoint = (tajuk, butir, point) =>
+  [tajuk, butir, '', 'Point penting', ...point.map((x, i) => `${i + 1}. ${x.teks}`), '', PESANAN].join('\n');

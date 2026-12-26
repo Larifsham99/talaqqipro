@@ -1,6 +1,6 @@
 # TalaqqiPro
 
-PWA untuk merakam pengajian talaqqi, mentranskrip Melayu bercampur Arab, dan menyusun dhobit. Tiada server. Semua kelas disimpan dalam telefon.
+PWA untuk merakam pengajian talaqqi, mentranskrip Melayu bercampur Arab, dan menyusun dhobit serta point penting yang mudah dikongsi. Tiada server. Semua kelas disimpan dalam telefon.
 
 ## Guna
 1. Buka app melalui HTTPS (mic memerlukannya) dan pasang ke skrin utama.

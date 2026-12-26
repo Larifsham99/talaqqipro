@@ -66,9 +66,12 @@ body.rakam main{padding:0 1rem 13rem}
 /* Dhobit: halaman kitab, matan berbingkai dan minit di hamisy */
 .kitab{background:var(--kertas);border:6px double var(--zaitun);padding:1rem 1rem 1.4rem}
 .kitab h2:first-child{margin-top:0}
-.kitab ul{list-style:none;margin:0;padding:0}
+.kitab ul,.kitab ol{list-style:none;margin:0;padding:0}
 .kitab li{display:grid;grid-template-columns:1fr 3rem;gap:.8rem;padding:.5rem 0;border-bottom:1px solid var(--garis)}
 .kitab li .minit{border-left:1px solid var(--garis);padding-left:.5rem;height:100%;border-radius:0}
+.point ol{counter-reset:p}
+.point li{grid-template-columns:1.6rem 1fr 3rem;counter-increment:p}
+.point li::before{content:counter(p) ".";font-weight:700;color:var(--merah)}
 summary{cursor:pointer;padding:.5rem 0}
 .kitab dt{font-weight:700}
 dialog{border:0;border-radius:.8rem;padding:1.2rem;width:min(30rem,calc(100vw - 2rem));color:var(--dakwat);background:var(--kertas)}

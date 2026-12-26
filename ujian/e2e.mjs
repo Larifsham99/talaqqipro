@@ -14,7 +14,7 @@ const srv = createServer((q, r) => {
 }).listen(0);
 const url = `http://localhost:${srv.address().port}/`;
 const br = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
-const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['microphone'] });
+const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['microphone', 'clipboard-read', 'clipboard-write'] });
 const p = await ctx.newPage();
 const ralat = []; p.on('pageerror', (e) => ralat.push(e.message)); p.on('console', (m) => m.type() === 'error' && ralat.push(m.text()));
 const panggilan = []; let gagalKuat = false, putus = false;
@@ -26,7 +26,7 @@ await ctx.route('https://generativelanguage.googleapis.com/**', async (r) => {
   panggilan.push({ u, b });
   if (gagalKuat && u.includes('9.0-flash:')) return r.fulfill({ status: 429, json: { error: { message: 'quota', details: [{ quotaId: 'GenerateRequestsPerDayPerProjectPerModel-FreeTier' }] } } });
   let d;
-  if (teks.startsWith('Ilmu:')) d = { tajuk: 'Wuduk', ringkasan: 'Kelas ini membincangkan wuduk dan orang yang berhadas.', isi: [{ teks: 'Orang yang berhadas kecil tidak sah solat.', baris: 0 }, { teks: 'reka', baris: 99 }], istilah: [{ istilah: 'Hadas', makna: 'keadaan yang menghalang sah solat', baris: 0 }], dalil: [{ jenis: 'quran', teks: 'إذا قمتم إلى الصلاة فاغسلوا وجوهكم وأيديكم إلى المرافق', maksud: '', baris: 1 }, { jenis: 'hadis', teks: 'هذا نص لم يذكر أبدا', maksud: '', baris: 1 }], soal_jawab: [], amalan: [] };
+  if (teks.startsWith('Ilmu:')) d = { tajuk: 'Wuduk', ringkasan: 'Kelas ini membincangkan wuduk dan orang yang berhadas.', point: [{ teks: 'Orang yang berhadas kecil tidak sah solat.', baris: 0 }, { teks: 'point reka', baris: 99 }], isi: [{ teks: 'Orang yang berhadas kecil tidak sah solat.', baris: 0 }, { teks: 'reka', baris: 99 }], istilah: [{ istilah: 'Hadas', makna: 'keadaan yang menghalang sah solat', baris: 0 }], dalil: [{ jenis: 'quran', teks: 'إذا قمتم إلى الصلاة فاغسلوا وجوهكم وأيديكم إلى المرافق', maksud: '', baris: 1 }, { jenis: 'hadis', teks: 'هذا نص لم يذكر أبدا', maksud: '', baris: 1 }], soal_jawab: [], amalan: [] };
   else d = { baris: [
     { mula: '00:01', teks: lite ? 'Orang yang berhadis kecil tidak sah solat.' : 'Orang yang berhadas kecil tidak sah solat.', jenis: 'biasa', ragu: [] },
     { mula: '00:08', teks: 'إذا قمتم إلى الصلاة فاغسلوا وجوهكم وأيديكم إلى المرافق', jenis: 'quran', ragu: [] }] };
@@ -53,6 +53,12 @@ try {
   assert.equal(await p.getByText('reka', { exact: true }).count(), 0, 'baris rekaan dibuang');
   assert.equal(await p.getByText('هذا نص').count(), 0, 'dalil rekaan dibuang');
   await p.getByText("Al-Ma'idah 5:6").waitFor();
+  assert.equal(await p.locator('.point li').count(), 1); assert.equal(await p.getByText('point reka').count(), 0, 'point rekaan dibuang');
+  await klik('Salin'); await p.getByText('Point disalin').waitFor();
+  const salinan = await p.evaluate(() => navigator.clipboard.readText());
+  assert.match(salinan, /Bab wuduk[^]*1\. Orang yang berhadas\(\?\) kecil[^]*Rujuk guru/); assert.doesNotMatch(salinan, /Transkrip/);
+  await p.evaluate(() => { navigator.share = async (d) => { window.dikongsi = d; }; }); await klik('Kongsi point');
+  assert.equal(await p.evaluate(() => window.dikongsi.text), salinan);
   const kuat = panggilan.find((x) => x.u.includes('9.0-flash:'));
   assert.ok(kuat.b.contents[0].parts[0].inlineData.data.length > 50000); assert.ok(kuat.b.systemInstruction.parts[0].text.includes('Ilmu: Ceramah umum, Fiqh, Faraid')); assert.ok(kuat.b.systemInstruction.parts[0].text.includes('Bab wuduk'));
   await p.getByRole('tab', { name: 'Transkrip' }).click(); await ambil('transkrip');
@@ -62,6 +68,10 @@ try {
   await p.getByText('App akan ingat').waitFor(); await p.getByText('berhadis kecil').waitFor();
   await p.goto(url + '#/'); await p.getByRole('searchbox').fill('الصلاة وجوهكم'); await p.locator('.petikan').first().waitFor(); await ambil('carian');
   await p.locator('.petikan').first().click(); await p.locator('.sorot').waitFor();
+  // Kelas lama, sebelum ada point
+  await p.evaluate(async () => { const db = await import('/js/db.js'); const [k] = await db.semua('kelas'); delete k.dhobit.point; await db.simpan('kelas', k); location.hash = '#/kelas/' + k.id; });
+  await p.getByText('Kelas ini disusun sebelum').waitFor(); assert.equal(await p.getByRole('button', { name: 'Kongsi point' }).count(), 0);
+  await klik('Susun semula dhobit'); await p.locator('.point li').waitFor();
   // Import audio, dengan had harian model kuat sudah habis
   gagalKuat = true;
   const n = 16000 * 40, w = Buffer.alloc(44 + n * 2);

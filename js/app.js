@@ -4,7 +4,7 @@ import { kunci, ujiKunci } from './gemini.js';
 import { Rakaman, importFail } from './rakam.js';
 import { ILMU, tambahIlmu, buangIlmu, senaraiIlmu } from './istilah.js';
 import { LOGHAT, senaraiLoghat } from './loghat.js';
-import { adaArab, betulkan, letakKata, masa, normal, sepadan } from './teks.js';
+import { adaArab, betulkan, letakKata, masa, normal, sepadan, tandaRagu, teksPoint, PESANAN } from './teks.js';
 import { sedia, semakDalil } from './quran.js';
 
 const isi = document.getElementById('isi');
@@ -349,6 +349,10 @@ async function kelas(id, kepada) {
     if (!d) return [el('p', null, 'Dhobit akan muncul di sini selepas transkrip siap.')];
     const bhg = (nama, senarai, isiEl) => senarai.length ? [el('h2', null, nama), el('ul', null, senarai.map((x) => el('li', null, el('div', { dir: 'auto' }, isiEl(x)), minit(x.t))))] : [];
     return [el('.kitab', null,
+      d.point?.length > 0 && el('.point', null, el('h2', null, 'Point penting'),
+        el('ol', null, d.point.map((x) => el('li', null, el('div', { dir: 'auto' }, x.teks), minit(x.t)))),
+        el('div.deret', null, el('button.utama', { onclick: kongsiPoint }, 'Kongsi point'), el('button', { onclick: salinPoint }, 'Salin'))),
+      !d.point && el('p.kecil', null, 'Kelas ini disusun sebelum ada point penting. Tekan "Susun semula dhobit" di bawah untuk mendapatkannya.'),
       el('h2', null, 'Ringkasan'), el('p', null, d.ringkasan),
       bhg('Isi penting', d.isi, (x) => x.teks),
       bhg('Istilah', d.istilah, (x) => [el('strong', null, x.istilah), ': ' + x.makna]),
@@ -371,6 +375,15 @@ async function kelas(id, kepada) {
         k.status === 'siap' && !j && el('button', { onclick: async () => { await db.ubah('kelas', id, (v) => ({ ...v, status: 'separuh' })); await muat(); siapkan(id); } }, 'Susun semula dhobit'),
         !j && el('button', { onclick: async () => { if (await tanyaPengguna('Buang audio kelas ini? Transkrip dan dhobit kekal, tetapi kamu tidak boleh dengar semula.', 'Buang audio', 'Batal', true)) { await db.buangAudio(id); roti('Audio dibuang.'); } } }, 'Buang audio'),
         !j && el('button.bahaya', { onclick: async () => { if (await tanyaPengguna('Padam kelas ini bersama audio, transkrip dan dhobit?', 'Padam kelas', 'Batal', true)) { await db.buangKelas(id); location.hash = '#/'; } } }, 'Padam kelas')));
+  };
+  const point = () => teksPoint(tajuk(k), [k.guru, tarikh(k.tarikh)].filter(Boolean).join(', '), k.dhobit.point);
+  const salinPoint = async () => {
+    try { await navigator.clipboard.writeText(point()); roti('Point disalin. Tampal di mana-mana.'); }
+    catch { roti('Point tidak dapat disalin. Guna "Kongsi catatan".'); }
+  };
+  const kongsiPoint = async () => {
+    if (!navigator.share) return salinPoint();
+    try { await navigator.share({ text: point() }); } catch (e) { if (e.name !== 'AbortError') await salinPoint(); }
   };
   const kongsi = async () => {
     const t = catatan(k, baris);
@@ -401,15 +414,16 @@ function catatan(k, baris) {
   const b = [tajuk(k), [k.guru, tarikh(k.tarikh)].filter(Boolean).join(', '), ''];
   const bhg = (n, s, f) => { if (s?.length) b.push(n, ...s.map((x) => `- ${f(x)} (${masa(x.t)})`), ''); };
   if (d) {
+    bhg('Point penting', d.point, (x) => x.teks);
     b.push('Ringkasan', d.ringkasan, '');
     bhg('Isi penting', d.isi, (x) => x.teks);
     bhg('Istilah', d.istilah, (x) => `${x.istilah}: ${x.makna}`);
     bhg('Dalil yang dibaca', d.dalil, (x) => x.semak?.status === 'padan' ? `${x.semak.mushaf} [${x.semak.rujukan}]` : `${x.teks} [${x.semak?.status === 'pendek' ? 'terlalu pendek untuk dipadankan' : 'belum disahkan, semak dengan guru'}]`);
     bhg('Soal jawab', d.soal_jawab, (x) => `${x.soalan} ${x.jawapan}`);
     bhg('Pesanan dan amalan', d.amalan, (x) => x.teks);
-    b.push('Disusun AI daripada rakaman. Rujuk guru sebelum beramal atau menyebarkannya.', '');
+    b.push(PESANAN, '');
   }
-  b.push('Transkrip', ...baris.map((x) => `${masa(x.t)}  ${(x.ragu || []).reduce((t, r) => { const i = letakKata(t, r.kata); return i < 0 ? t : t.slice(0, i + r.kata.length) + '(?)' + t.slice(i + r.kata.length); }, x.teks)}`));
+  b.push('Transkrip', ...baris.map((x) => `${masa(x.t)}  ${tandaRagu(x.teks, x.ragu)}`));
   return b.join('\n');
 }
 

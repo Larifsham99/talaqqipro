@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { Pemotong, kuatkan } from '../js/pemotong.js';
 import { jadiMp3, tempohMp3 } from '../js/mp3.js';
-import { tandaBeza, betulkan, letakKata, sepadan, saat, masa } from '../js/teks.js';
+import { tandaBeza, betulkan, letakKata, sepadan, saat, masa, tandaRagu, teksPoint } from '../js/teks.js';
+import { tapisDhobit } from '../js/otak.js';
 import { ILMU, tambahIlmu, buangIlmu, senaraiIlmu } from '../js/istilah.js';
 import { LOGHAT, petunjukLoghat } from '../js/loghat.js';
 import { bina, cariAyat, semakDalil } from '../js/quran.js';
@@ -58,6 +59,30 @@ test('loghat: petunjuk ikut pilihan, kelas lama tanpa loghat selamat', () => {
   assert.match(p, /royak=beritahu/); assert.match(p, /habaq=beritahu/); assert.doesNotMatch(p, /kamek/);
   assert.match(petunjukLoghat(undefined), /tidak dinyatakan/);
   for (const l of Object.values(LOGHAT)) assert.ok(l.kata.split(', ').every((x) => !x || x.includes('=')));
+});
+
+const barisPalsu = (n) => Array.from({ length: n }, (_, i) => ({ t: i * 10, teks: `ayat ${i}`, ragu: [] }));
+
+test('point: ikut turutan kelas, buang yang tiada sumber atau kosong', () => {
+  const d = tapisDhobit({ point: [{ teks: 'kedua', baris: 2 }, { teks: 'reka', baris: 99 }, { teks: '  ', baris: 1 }, { teks: 'pertama', baris: 0 }] }, barisPalsu(3));
+  assert.deepEqual(d.point.map((x) => [x.teks, x.t]), [['pertama', 0], ['kedua', 20]]);
+  assert.deepEqual(tapisDhobit({}, barisPalsu(1)).point, []);
+});
+
+test('point: paling banyak 10, yang ditanda Penting tidak tercicir', () => {
+  const d = tapisDhobit({ point: barisPalsu(14).map((b, i) => ({ teks: b.teks, baris: i })) }, barisPalsu(14), new Set([13]));
+  assert.deepEqual(d.point.map((x) => x.baris), [0, 1, 2, 3, 4, 5, 6, 7, 8, 13]);
+});
+
+test('point: perkataan ragu kekal bertanda walaupun model membuang tandanya', () => {
+  const b = [{ t: 0, teks: 'orang berhadas', ragu: [{ kata: 'berhadas', pilihan: [] }] }];
+  assert.equal(tapisDhobit({ point: [{ teks: 'Tidak sah solat jika berhadas.', baris: 0 }] }, b).point[0].teks, 'Tidak sah solat jika berhadas(?).');
+  assert.equal(tandaRagu('jika berhadas(?).', b[0].ragu), 'jika berhadas(?).');
+});
+
+test('teks point untuk dikongsi: bernombor, ringkas, ada pesanan', () => {
+  assert.equal(teksPoint('Bab wuduk', 'Ustaz Ahmad', [{ teks: 'Satu.', t: 5 }, { teks: 'Dua.', t: 9 }]),
+    'Bab wuduk\nUstaz Ahmad\n\nPoint penting\n1. Satu.\n2. Dua.\n\nDisusun AI daripada rakaman. Rujuk guru sebelum beramal atau menyebarkannya.');
 });
 
 test('masa dan carian', () => {

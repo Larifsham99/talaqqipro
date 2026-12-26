@@ -3,7 +3,7 @@ import { tanya, RalatGemini } from './gemini.js';
 import { cantum, tempohMp3 } from './mp3.js';
 import { SEBUTAN_DEKAT } from './istilah.js';
 import { petunjukLoghat } from './loghat.js';
-import { tandaBeza, letakKata, saat, normal, perkataan } from './teks.js';
+import { tandaBeza, letakKata, saat, normal, perkataan, tandaRagu } from './teks.js';
 import * as quran from './quran.js';
 
 const T = (type, x) => ({ type, ...x });
@@ -114,6 +114,7 @@ async function dengarSemula(kelas, blok) {
 
 const SKEMA_DHOBIT = objek({
   tajuk: S, ringkasan: S,
+  point: senarai(objek({ teks: S, baris: N })),
   isi: senarai(objek({ teks: S, baris: N })),
   istilah: senarai(objek({ istilah: S, makna: S, baris: N })),
   dalil: senarai(objek({ jenis: T('STRING', { enum: ['quran', 'hadis'] }), teks: S, maksud: S, baris: N })),
@@ -136,12 +137,20 @@ export const barisTanda = (baris, tanda) => new Set(tanda.map((t) => {
   return Math.max(0, i);
 }));
 
-export function tapisDhobit(d, baris) {
+const MAKS_POINT = 10;
+// Lebih daripada had: yang ditanda murid didahulukan. Akhirnya ikut turutan kelas.
+const pilihPoint = (point, baris, tanda) => point.filter((x) => x.teks?.trim())
+  .sort((a, b) => tanda.has(b.baris) - tanda.has(a.baris)).slice(0, MAKS_POINT)
+  .sort((a, b) => a.baris - b.baris)
+  .map((x) => ({ ...x, teks: tandaRagu(x.teks.trim(), baris[x.baris].ragu) }));
+
+export function tapisDhobit(d, baris, tanda = new Set()) {
   const semua = new Set(baris.flatMap((b) => perkataan(b.teks).map(normal)));
   const sahBaris = (x) => Number.isInteger(x.baris) && x.baris >= 0 && x.baris < baris.length;
   const s = (a) => (Array.isArray(a) ? a : []).filter(sahBaris).map((x) => ({ ...x, t: baris[x.baris].t }));
   return {
     tajuk: d.tajuk || '', ringkasan: d.ringkasan || '',
+    point: pilihPoint(s(d.point), baris, tanda),
     isi: s(d.isi), istilah: s(d.istilah), soal_jawab: s(d.soal_jawab), amalan: s(d.amalan),
     dalil: s(d.dalil).filter((x) => {
       const w = perkataan(x.teks).map(normal);
@@ -159,6 +168,7 @@ export async function buatDhobit(kelas) {
     sistem: `Kamu menyusun dhobit (catatan pengajian) daripada transkrip kelas talaqqi. Tulis dalam Bahasa Melayu yang mudah.
 - Guna HANYA apa yang ada dalam transkrip. Jangan tambah hukum, dalil, rujukan, nombor hadis, tahap hadis atau huraian daripada pengetahuan sendiri.
 - Setiap butir mesti ada nombor baris asalnya.
+- point: versi paling ringkas untuk ulang kaji, 5 hingga 10 butir ikut turutan kelas. Satu ayat pendek yang lengkap dan boleh difahami tanpa membaca yang lain. Dahulukan baris bertanda *, kemudian yang guru ulang atau tekankan. Kekalkan syarat dan pengecualian yang mengubah hukum. Jika isi kelas sedikit, beri kurang; jangan reka untuk mencukupkan.
 - isi: perkara penting yang guru tekankan, ulang, atau susun. Baris bertanda * dipilih oleh murid, wajib masuk.
 - istilah: istilah yang guru terangkan, dengan makna menurut guru.
 - dalil: ayat Quran atau hadis yang dibaca. Salin teks tepat seperti transkrip. maksud: menurut guru, kosongkan jika tidak disebut.
@@ -169,13 +179,9 @@ ${petunjukLoghat(kelas.loghat)}
 - Angka dan pecahan disalin tepat seperti transkrip. Jangan kira sendiri.
 - Jika guru menyebut khilaf, nyatakan kedua-dua pandangan. Senarai yang tiada isi dibiarkan kosong.
 - Perkataan diikuti (?) masih diragui. Jangan bina hukum di atasnya; kekalkan tanda (?).`,
-    teks: `Ilmu: ${kelas.ilmu}\nKitab: ${kelas.kitab}\nBab: ${kelas.bab}\nGuru: ${kelas.guru}\n\n` + baris.map((b, i) => {
-      let t = b.teks;
-      for (const r of b.ragu || []) { const j = letakKata(t, r.kata); if (j >= 0) t = t.slice(0, j + r.kata.length) + '(?)' + t.slice(j + r.kata.length); }
-      return `[${i}]${tanda.has(i) ? '*' : ''} ${t}`;
-    }).join('\n'),
+    teks: `Ilmu: ${kelas.ilmu}\nKitab: ${kelas.kitab}\nBab: ${kelas.bab}\nGuru: ${kelas.guru}\n\n` + baris.map((b, i) => `[${i}]${tanda.has(i) ? '*' : ''} ${tandaRagu(b.teks, b.ragu)}`).join('\n'),
   });
-  const d = tapisDhobit(data, baris);
+  const d = tapisDhobit(data, baris, tanda);
   try { await quran.sedia(); d.dalil = d.dalil.map((x) => ({ ...x, semak: quran.semakDalil(x.jenis, x.teks) })); } catch { /* tanpa mushaf: papar "semak" */ }
   return d;
 }
